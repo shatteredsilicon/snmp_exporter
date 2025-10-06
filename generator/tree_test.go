@@ -20,7 +20,7 @@ import (
 
 	"github.com/prometheus/common/promslog"
 	"github.com/shatteredsilicon/snmp_exporter/config"
-	yaml "gopkg.in/yaml.v2"
+	yaml "go.yaml.in/yaml/v2"
 )
 
 func TestTreePrepare(t *testing.T) {
