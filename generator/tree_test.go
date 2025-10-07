@@ -35,55 +35,89 @@ func TestTreePrepare(t *testing.T) {
 		},
 		// Indexes copied down.
 		{
-			in: &Node{Oid: "1", Label: "labelEntry", Indexes: []string{"myIndex"},
+			in: &Node{
+				Oid: "1", Label: "labelEntry", Indexes: []string{"myIndex"},
 				Children: []*Node{
-					{Oid: "1.1", Label: "labelA"}},
+					{Oid: "1.1", Label: "labelA"},
+				},
 			},
-			out: &Node{Oid: "1", Label: "labelEntry", Indexes: []string{"myIndex"},
+			out: &Node{
+				Oid: "1", Label: "labelEntry", Indexes: []string{"myIndex"},
 				Children: []*Node{
-					{Oid: "1.1", Label: "labelA", Indexes: []string{"myIndex"}}},
+					{Oid: "1.1", Label: "labelA", Indexes: []string{"myIndex"}},
+				},
 			},
 		},
 		// Augemnts copied over.
 		{
-			in: &Node{Oid: "1", Label: "root",
+			in: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableDesc"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableDesc"},
 								Children: []*Node{
-									{Oid: "1.1.1.1", Label: "tableDesc"}}}}},
-					{Oid: "1.2", Label: "augmentingTable",
+									{Oid: "1.1.1.1", Label: "tableDesc"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.2", Label: "augmentingTable",
 						Children: []*Node{
-							{Oid: "1.2.1", Label: "augmentingTableEntry", Augments: "tableEntry",
+							{
+								Oid: "1.2.1", Label: "augmentingTableEntry", Augments: "tableEntry",
 								Children: []*Node{
-									{Oid: "1.2.1.1", Label: "augmentingA"}}}}},
+									{Oid: "1.2.1.1", Label: "augmentingA"},
+								},
+							},
+						},
+					},
 				},
 			},
-			out: &Node{Oid: "1", Label: "root",
+			out: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableDesc"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableDesc"},
 								Children: []*Node{
-									{Oid: "1.1.1.1", Label: "tableDesc", Indexes: []string{"tableDesc"}}}}}},
-					{Oid: "1.2", Label: "augmentingTable",
+									{Oid: "1.1.1.1", Label: "tableDesc", Indexes: []string{"tableDesc"}},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.2", Label: "augmentingTable",
 						Children: []*Node{
-							{Oid: "1.2.1", Label: "augmentingTableEntry", Augments: "tableEntry", Indexes: []string{"tableDesc"},
+							{
+								Oid: "1.2.1", Label: "augmentingTableEntry", Augments: "tableEntry", Indexes: []string{"tableDesc"},
 								Children: []*Node{
-									{Oid: "1.2.1.1", Label: "augmentingA", Indexes: []string{"tableDesc"}}}}}},
+									{Oid: "1.2.1.1", Label: "augmentingA", Indexes: []string{"tableDesc"}},
+								},
+							},
+						},
+					},
 				},
 			},
 		},
 		// INTEGER indexes fixed.
 		{
-			in: &Node{Oid: "1", Label: "snSlotsEntry", Indexes: []string{"INTEGER"},
+			in: &Node{
+				Oid: "1", Label: "snSlotsEntry", Indexes: []string{"INTEGER"},
 				Children: []*Node{
-					{Oid: "1.1", Label: "snSlotsA"}},
+					{Oid: "1.1", Label: "snSlotsA"},
+				},
 			},
-			out: &Node{Oid: "1", Label: "snSlotsEntry", Indexes: []string{"snSlotsEntry"},
+			out: &Node{
+				Oid: "1", Label: "snSlotsEntry", Indexes: []string{"snSlotsEntry"},
 				Children: []*Node{
-					{Oid: "1.1", Label: "snSlotsA", Indexes: []string{"snSlotsEntry"}}},
+					{Oid: "1.1", Label: "snSlotsA", Indexes: []string{"snSlotsEntry"}},
+				},
 			},
 		},
 		// MAC Address type set.
@@ -240,10 +274,12 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Simple walk.
 		{
-			node: &Node{Oid: "1", Type: "OTHER", Label: "root",
+			node: &Node{
+				Oid: "1", Type: "OTHER", Label: "root",
 				Children: []*Node{
 					{Oid: "1.1", Access: "ACCESS_READONLY", Type: "INTEGER", Label: "node"},
-				}},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"root"},
 			},
@@ -297,10 +333,12 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Scalar root with instance child.
 		{
-			node: &Node{Oid: "1", Access: "ACCESS_READONLY", Type: "INTEGER", Label: "root",
+			node: &Node{
+				Oid: "1", Access: "ACCESS_READONLY", Type: "INTEGER", Label: "root",
 				Children: []*Node{
 					{Oid: "1.0", Type: "OTHER", Label: "rootInstance"},
-				}},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"root"},
 			},
@@ -318,7 +356,8 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Metric types.
 		{
-			node: &Node{Oid: "1", Type: "OTHER", Label: "root",
+			node: &Node{
+				Oid: "1", Type: "OTHER", Label: "root",
 				Children: []*Node{
 					{Oid: "1.1", Access: "ACCESS_READONLY", Label: "OBJID", Type: "OCTETSTR"},
 					{Oid: "1.2", Access: "ACCESS_READONLY", Label: "OCTETSTR", Type: "OCTETSTR"},
@@ -352,7 +391,8 @@ func TestGenerateConfigModule(t *testing.T) {
 					{Oid: "1.204", Access: "ACCESS_READONLY", Label: "InetAddressIPv6", Type: "OCTETSTR", TextualConvention: "InetAddressIPv6"},
 					{Oid: "1.205", Access: "ACCESS_READONLY", Label: "ParseDateAndTime", Type: "DisplayString", TextualConvention: "ParseDateAndTime"},
 					{Oid: "1.206", Access: "ACCESS_READONLY", Label: "NTPTimeStamp", Type: "NTPTimeStamp", TextualConvention: "NTPTimeStamp"},
-				}},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"root", "1.3"},
 			},
@@ -490,15 +530,17 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Simple metric with ignore override.
 		{
-			node: &Node{Oid: "1", Type: "OTHER", Label: "root",
+			node: &Node{
+				Oid: "1", Type: "OTHER", Label: "root",
 				Children: []*Node{
 					{Oid: "1.1", Access: "ACCESS_READONLY", Type: "INTEGER", Label: "node1"},
 					{Oid: "1.2", Access: "ACCESS_READONLY", Type: "OCTETSTR", Label: "node2"},
-				}},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"root"},
 				Overrides: map[string]MetricOverrides{
-					"node2": MetricOverrides{Ignore: true},
+					"node2": {Ignore: true},
 				},
 			},
 			out: &config.Module{
@@ -515,15 +557,17 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Simple metric with type override.
 		{
-			node: &Node{Oid: "1", Type: "OTHER", Label: "root",
+			node: &Node{
+				Oid: "1", Type: "OTHER", Label: "root",
 				Children: []*Node{
 					{Oid: "1.1", Access: "ACCESS_READONLY", Type: "INTEGER", Label: "node1"},
 					{Oid: "1.2", Access: "ACCESS_READONLY", Type: "OCTETSTR", Label: "node2"},
-				}},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"root"},
 				Overrides: map[string]MetricOverrides{
-					"node2": MetricOverrides{Type: "DisplayString"},
+					"node2": {Type: "DisplayString"},
 				},
 			},
 			out: &config.Module{
@@ -546,16 +590,18 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Enums
 		{
-			node: &Node{Oid: "1", Type: "OTHER", Label: "root",
+			node: &Node{
+				Oid: "1", Type: "OTHER", Label: "root",
 				Children: []*Node{
 					{Oid: "1.1", Access: "ACCESS_READONLY", Type: "INTEGER", Label: "node1", EnumValues: map[int]string{0: "a"}},
 					{Oid: "1.2", Access: "ACCESS_READONLY", Type: "INTEGER", Label: "node2", EnumValues: map[int]string{0: "b"}},
-				}},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"root"},
 				Overrides: map[string]MetricOverrides{
-					"node1": MetricOverrides{Type: "EnumAsInfo"},
-					"node2": MetricOverrides{Type: "EnumAsStateSet"},
+					"node1": {Type: "EnumAsInfo"},
+					"node2": {Type: "EnumAsStateSet"},
 				},
 			},
 			out: &config.Module{
@@ -580,20 +626,28 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Table with type override.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"node1"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"node1"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "node1", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "node2", Type: "OCTETSTR"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 				Overrides: map[string]MetricOverrides{
-					"node1": MetricOverrides{Type: "counter"},
-					"node2": MetricOverrides{Type: "DisplayString"},
+					"node1": {Type: "counter"},
+					"node2": {Type: "DisplayString"},
 				},
 			},
 			out: &config.Module{
@@ -628,11 +682,14 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Tables with accessible & inaccessible.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry",
+							{
+								Oid: "1.1.1", Label: "tableEntry",
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_NOACCESS", Label: "tableNoAccess", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_CREATE", Label: "tableCreate", Type: "INTEGER"},
@@ -640,7 +697,12 @@ func TestGenerateConfigModule(t *testing.T) {
 									{Oid: "1.1.1.4", Access: "ACCESS_READONLY", Label: "tableReadOnly", Type: "INTEGER"},
 									{Oid: "1.1.1.5", Access: "ACCESS_READWRITE", Label: "tableReadWrite", Type: "INTEGER"},
 									{Oid: "1.1.1.6", Access: "ACCESS_NOTIFY", Label: "tableNotify", Type: "INTEGER"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 			},
@@ -676,15 +738,23 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Basic table with integer index.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableFoo", Type: "INTEGER"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 			},
@@ -720,63 +790,119 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Tables with non-integer indexes.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "octet",
+					{
+						Oid: "1.1", Label: "octet",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
+							{
+								Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "octetIndex", Type: "OCTETSTR"},
-									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"}}}}},
-					{Oid: "1.2", Label: "bitstring",
+									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.2", Label: "bitstring",
 						Children: []*Node{
-							{Oid: "1.2.1", Label: "bitstringEntry", Indexes: []string{"bitstringIndex"},
+							{
+								Oid: "1.2.1", Label: "bitstringEntry", Indexes: []string{"bitstringIndex"},
 								Children: []*Node{
 									{Oid: "1.2.1.1", Access: "ACCESS_READONLY", Label: "bitstringIndex", Type: "BITSTRING"},
-									{Oid: "1.2.1.2", Access: "ACCESS_READONLY", Label: "bitstringFoo", Type: "INTEGER"}}}}},
-					{Oid: "1.3", Label: "ipaddr",
+									{Oid: "1.2.1.2", Access: "ACCESS_READONLY", Label: "bitstringFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.3", Label: "ipaddr",
 						Children: []*Node{
-							{Oid: "1.3.1", Label: "ipaddrEntry", Indexes: []string{"ipaddrIndex"},
+							{
+								Oid: "1.3.1", Label: "ipaddrEntry", Indexes: []string{"ipaddrIndex"},
 								Children: []*Node{
 									{Oid: "1.3.1.1", Access: "ACCESS_READONLY", Label: "ipaddrIndex", Type: "IPADDR"},
-									{Oid: "1.3.1.2", Access: "ACCESS_READONLY", Label: "ipaddrFoo", Type: "INTEGER"}}}}},
-					{Oid: "1.4", Label: "netaddr",
+									{Oid: "1.3.1.2", Access: "ACCESS_READONLY", Label: "ipaddrFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.4", Label: "netaddr",
 						Children: []*Node{
-							{Oid: "1.4.1", Label: "netaddrEntry", Indexes: []string{"netaddrIndex"},
+							{
+								Oid: "1.4.1", Label: "netaddrEntry", Indexes: []string{"netaddrIndex"},
 								Children: []*Node{
 									{Oid: "1.4.1.1", Access: "ACCESS_READONLY", Label: "netaddrIndex", Type: "NETADDR"},
-									{Oid: "1.4.1.2", Access: "ACCESS_READONLY", Label: "netaddrFoo", Type: "INTEGER"}}}}},
-					{Oid: "1.5", Label: "physaddress48",
+									{Oid: "1.4.1.2", Access: "ACCESS_READONLY", Label: "netaddrFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.5", Label: "physaddress48",
 						Children: []*Node{
-							{Oid: "1.5.1", Label: "physaddress48Entry", Indexes: []string{"physaddress48Index"},
+							{
+								Oid: "1.5.1", Label: "physaddress48Entry", Indexes: []string{"physaddress48Index"},
 								Children: []*Node{
 									{Oid: "1.5.1.1", Access: "ACCESS_READONLY", Label: "physaddress48Index", Type: "OCTETSTR", Hint: "1x:"},
-									{Oid: "1.5.1.2", Access: "ACCESS_READONLY", Label: "physaddress48Foo", Type: "INTEGER"}}}}},
-					{Oid: "1.6", Label: "fixedSize",
+									{Oid: "1.5.1.2", Access: "ACCESS_READONLY", Label: "physaddress48Foo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.6", Label: "fixedSize",
 						Children: []*Node{
-							{Oid: "1.6.1", Label: "fixedSizeEntry", Indexes: []string{"fixedSizeIndex"},
+							{
+								Oid: "1.6.1", Label: "fixedSizeEntry", Indexes: []string{"fixedSizeIndex"},
 								Children: []*Node{
 									{Oid: "1.6.1.1", Access: "ACCESS_READONLY", Label: "fixedSizeIndex", Type: "OCTETSTR", FixedSize: 8},
-									{Oid: "1.6.1.2", Access: "ACCESS_READONLY", Label: "fixedSizeFoo", Type: "INTEGER"}}}}},
-					{Oid: "1.7", Label: "impliedSize",
+									{Oid: "1.6.1.2", Access: "ACCESS_READONLY", Label: "fixedSizeFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.7", Label: "impliedSize",
 						Children: []*Node{
-							{Oid: "1.7.1", Label: "impliedSizeEntry", Indexes: []string{"impliedSizeIndex"}, ImpliedIndex: true,
+							{
+								Oid: "1.7.1", Label: "impliedSizeEntry", Indexes: []string{"impliedSizeIndex"}, ImpliedIndex: true,
 								Children: []*Node{
 									{Oid: "1.7.1.1", Access: "ACCESS_READONLY", Label: "impliedSizeIndex", Type: "OCTETSTR"},
-									{Oid: "1.7.1.2", Access: "ACCESS_READONLY", Label: "impliedSizeFoo", Type: "INTEGER"}}}}},
-					{Oid: "1.8", Label: "ipv4",
+									{Oid: "1.7.1.2", Access: "ACCESS_READONLY", Label: "impliedSizeFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.8", Label: "ipv4",
 						Children: []*Node{
-							{Oid: "1.8.1", Label: "ipv4Entry", Indexes: []string{"ipv4Index"},
+							{
+								Oid: "1.8.1", Label: "ipv4Entry", Indexes: []string{"ipv4Index"},
 								Children: []*Node{
 									{Oid: "1.8.1.1", Access: "ACCESS_READONLY", Label: "ipv4Index", Type: "OCTETSTR", TextualConvention: "InetAddressIPv4"},
-									{Oid: "1.8.1.2", Access: "ACCESS_READONLY", Label: "ipv4Foo", Type: "INTEGER"}}}}},
-					{Oid: "1.9", Label: "ipv6",
+									{Oid: "1.8.1.2", Access: "ACCESS_READONLY", Label: "ipv4Foo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+					{
+						Oid: "1.9", Label: "ipv6",
 						Children: []*Node{
-							{Oid: "1.9.1", Label: "ipv6Entry", Indexes: []string{"ipv6Index"},
+							{
+								Oid: "1.9.1", Label: "ipv6Entry", Indexes: []string{"ipv6Index"},
 								Children: []*Node{
 									{Oid: "1.9.1.1", Access: "ACCESS_READONLY", Label: "ipv6Index", Type: "OCTETSTR", TextualConvention: "InetAddressIPv6"},
-									{Oid: "1.9.1.2", Access: "ACCESS_READONLY", Label: "ipv6Foo", Type: "INTEGER"}}}}},
-				}},
+									{Oid: "1.9.1.2", Access: "ACCESS_READONLY", Label: "ipv6Foo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 			},
@@ -1008,19 +1134,27 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Basic table with integer index and enum_values, overridden as EnumAsInfo.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER", EnumValues: map[int]string{0: "a"}},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableFoo", Type: "INTEGER"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 				Overrides: map[string]MetricOverrides{
-					"tableIndex": MetricOverrides{Type: "EnumAsInfo"},
+					"tableIndex": {Type: "EnumAsInfo"},
 				},
 			},
 			out: &config.Module{
@@ -1059,15 +1193,24 @@ func TestGenerateConfigModule(t *testing.T) {
 
 		// One table lookup, lookup not walked, labels kept.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "octet",
+					{
+						Oid: "1.1", Label: "octet",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
+							{
+								Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "octetIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octetDesc", Type: "OCTETSTR"},
-									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"}}}}}}},
+									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"octetFoo"},
 				Lookups: []*Lookup{
@@ -1106,15 +1249,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// One table lookup, lookup not walked.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "octet",
+					{
+						Oid: "1.1", Label: "octet",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
+							{
+								Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "octetIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octetDesc", Type: "OCTETSTR"},
-									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"}}}}}}},
+									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"octetFoo"},
 				Lookups: []*Lookup{
@@ -1157,15 +1309,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Lookup via OID.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "octet",
+					{
+						Oid: "1.1", Label: "octet",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
+							{
+								Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "octetIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octetDesc", Type: "OCTETSTR"},
-									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"}}}}}}},
+									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"octetFoo"},
 				Lookups: []*Lookup{
@@ -1208,16 +1369,25 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Multi-index table lookup, lookup not walked.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "octet",
+					{
+						Oid: "1.1", Label: "octet",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex", "octetIndex2"},
+							{
+								Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex", "octetIndex2"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "octetIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octetIndex2", Type: "INTEGER"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetDesc", Type: "OCTETSTR"},
-									{Oid: "1.1.1.4", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"}}}}}}},
+									{Oid: "1.1.1.4", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"octetFoo"},
 				Lookups: []*Lookup{
@@ -1267,19 +1437,31 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Multi-index table lookup, chained lookup
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "octet",
+					{
+						Oid: "1.1", Label: "octet",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex", "octetIndex2"},
+							{
+								Oid: "1.1.1", Label: "octetEntry", Indexes: []string{"octetIndex", "octetIndex2"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "octetIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octetIndex2", Type: "INTEGER"},
-									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"}}},
-							{Oid: "1.1.2", Label: "octetOtherEntry", Indexes: []string{"octetIndex3"},
+									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octetFoo", Type: "INTEGER"},
+								},
+							},
+							{
+								Oid: "1.1.2", Label: "octetOtherEntry", Indexes: []string{"octetIndex3"},
 								Children: []*Node{
 									{Oid: "1.1.2.1", Access: "ACCESS_READONLY", Label: "octetIndex3", Type: "INTEGER"},
-									{Oid: "1.1.2.2", Access: "ACCESS_READONLY", Label: "octetDesc", Type: "OCTETSTR"}}}}}}},
+									{Oid: "1.1.2.2", Access: "ACCESS_READONLY", Label: "octetDesc", Type: "OCTETSTR"},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"octetFoo"},
 				Lookups: []*Lookup{
@@ -1336,10 +1518,12 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Validate metric names.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
 					{Oid: "1.1", Access: "ACCESS_READONLY", Label: "digital-sen1-1", Hint: "1x:"},
-				}},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"root"},
 			},
@@ -1359,15 +1543,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Validate label names.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "octet",
+					{
+						Oid: "1.1", Label: "octet",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "octet-Entry", Indexes: []string{"octet&Index"},
+							{
+								Oid: "1.1.1", Label: "octet-Entry", Indexes: []string{"octet&Index"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "octet&Index", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "octet*Desc", Type: "OCTETSTR"},
-									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octet^Foo", Type: "INTEGER"}}}}}}},
+									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "octet^Foo", Type: "INTEGER"},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"octet^Foo"},
 				Lookups: []*Lookup{
@@ -1410,15 +1603,23 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Validate table and instance conflict.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableFoo", Type: "INTEGER"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.2.100", "1.1.1.2"},
 			},
@@ -1442,15 +1643,23 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Validate table instances.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableFoo", Type: "INTEGER"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.2.100", "1.1.1.2.200"},
 			},
@@ -1475,16 +1684,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Validate multiple rows of table instances.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableFoo", Type: "INTEGER"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableDesc", Type: "OCTETSTR"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.2.100", "1.1.1.3.200"},
 			},
@@ -1520,17 +1737,25 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Validate table instances with lookup not walked.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableFoo", Type: "INTEGER"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableDesc", Type: "OCTETSTR"},
 									{Oid: "1.1.1.4", Access: "ACCESS_READONLY", Label: "tableBar", Type: "INTEGER"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.2.100", "1.1.1.4.100", "1.1.1.2.200"},
 				Lookups: []*Lookup{
@@ -1595,16 +1820,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Validate specific table instances with lookup walked.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableFoo", Type: "INTEGER"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableDesc", Type: "OCTETSTR"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.2.100", "1.1.1.3"},
 				Lookups: []*Lookup{
@@ -1671,16 +1904,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with InetAddressType and valid InetAddress.
 		// InetAddressType is added to walk.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.3"},
 			},
@@ -1705,16 +1946,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with InetAddressType and valid InetAddress instance.
 		// InetAddressType is added to walk.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.3.42"},
 			},
@@ -1739,16 +1988,24 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with InetAddressType and InetAddress in the wrong order.
 		// InetAddress becomes OctetString.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.2"},
 			},
@@ -1773,15 +2030,23 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with InetAddressType and InetAddress index.
 		// Index becomes just InetAddress.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddrType", "tableAddr"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddrType", "tableAddr"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 			},
@@ -1817,15 +2082,23 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Table with InetAddressType and InetAddress index in wrong order gets dropped.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddr", "tableAddrType"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddr", "tableAddrType"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 			},
@@ -1836,20 +2109,28 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with InetAddressType and valid InetAddressMissingSize.
 		// InetAddressType is added to walk.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.3"},
 				Overrides: map[string]MetricOverrides{
-					"tableAddr": MetricOverrides{Type: "InetAddressMissingSize"},
+					"tableAddr": {Type: "InetAddressMissingSize"},
 				},
 			},
 			out: &config.Module{
@@ -1873,20 +2154,28 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with InetAddressType and InetAddressMissingSize in the wrong order.
 		// InetAddressMissingSize becomes OctetString.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableIndex"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableIndex", Type: "INTEGER"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
 									{Oid: "1.1.1.3", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1.1.1.2"},
 				Overrides: map[string]MetricOverrides{
-					"tableAddr": MetricOverrides{Type: "InetAddressMissingSize"},
+					"tableAddr": {Type: "InetAddressMissingSize"},
 				},
 			},
 			out: &config.Module{
@@ -1910,19 +2199,27 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with InetAddressType and InetAddressMissingSize index.
 		// Index becomes just InetAddressMissingSize.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddrType", "tableAddr"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddrType", "tableAddr"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 				Overrides: map[string]MetricOverrides{
-					"tableAddr": MetricOverrides{Type: "InetAddressMissingSize"},
+					"tableAddr": {Type: "InetAddressMissingSize"},
 				},
 			},
 			out: &config.Module{
@@ -1957,19 +2254,27 @@ func TestGenerateConfigModule(t *testing.T) {
 		},
 		// Table with InetAddressType and InetAddressMissingSize index in wrong order gets dropped.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddr", "tableAddrType"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddr", "tableAddrType"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "InetAddressType"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "InetAddress"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 				Overrides: map[string]MetricOverrides{
-					"tableAddr": MetricOverrides{Type: "InetAddressMissingSize"},
+					"tableAddr": {Type: "InetAddressMissingSize"},
 				},
 			},
 			out: &config.Module{
@@ -1979,15 +2284,23 @@ func TestGenerateConfigModule(t *testing.T) {
 		// Table with LldpPortIdSubtype and LldpPortId index.
 		// Index becomes just LldpPortId.
 		{
-			node: &Node{Oid: "1", Label: "root",
+			node: &Node{
+				Oid: "1", Label: "root",
 				Children: []*Node{
-					{Oid: "1.1", Label: "table",
+					{
+						Oid: "1.1", Label: "table",
 						Children: []*Node{
-							{Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddrType", "tableAddr"},
+							{
+								Oid: "1.1.1", Label: "tableEntry", Indexes: []string{"tableAddrType", "tableAddr"},
 								Children: []*Node{
 									{Oid: "1.1.1.1", Access: "ACCESS_READONLY", Label: "tableAddrType", Type: "INTEGER", TextualConvention: "LldpPortIdSubtype"},
 									{Oid: "1.1.1.2", Access: "ACCESS_READONLY", Label: "tableAddr", Type: "OCTETSTR", TextualConvention: "LldpPortId"},
-								}}}}}},
+								},
+							},
+						},
+					},
+				},
+			},
 			cfg: &ModuleConfig{
 				Walk: []string{"1"},
 			},
