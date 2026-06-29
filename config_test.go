@@ -24,8 +24,8 @@ import (
 	"github.com/prometheus/common/promslog"
 	"go.yaml.in/yaml/v2"
 
-	"github.com/prometheus/snmp_exporter/collector"
-	"github.com/prometheus/snmp_exporter/config"
+	"github.com/shatteredsilicon/snmp_exporter/collector"
+	"github.com/shatteredsilicon/snmp_exporter/config"
 )
 
 var nopLogger = promslog.NewNopLogger()
