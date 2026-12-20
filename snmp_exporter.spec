@@ -14,7 +14,7 @@ Release:        %{_release}
 License:        Apache-2.0
 Source0:        %{name}-%{version}-%{release}.tar.gz
 
-BuildRequires:  golang net-snmp-devel
+BuildRequires:  golang >= 1.27.4, net-snmp-devel
 
 %description
 Prometheus SNMP Exporter
@@ -26,8 +26,8 @@ Prometheus SNMP Exporter
 mkdir -p %{_GOPATH}/bin
 export GOPATH=%{_GOPATH}
 
-go build -ldflags="-s -w" -o %{_GOPATH}/bin/snmp_exporter .
-go build -ldflags="-s -w" -o %{_GOPATH}/bin/generator ./generator
+GOTOOLCHAIN=local go build -ldflags="-s -w" -o %{_GOPATH}/bin/snmp_exporter .
+GOTOOLCHAIN=local go build -ldflags="-s -w" -o %{_GOPATH}/bin/generator ./generator
 
 %install
 install -m 0755 -d $RPM_BUILD_ROOT/opt/ss/snmp_exporter/bin
