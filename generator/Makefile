@@ -13,6 +13,7 @@
 
 MIBDIR   := mibs
 MIB_PATH := 'mibs'
+SNMP_YML ?= '../snmp.yml'
 
 CURL_OPTS ?= -L -sS --retry 3 --retry-delay 3 --fail --retry-all-errors
 CURL_USER_AGENT ?= -H "user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 snmp_exporter/generator"
@@ -31,17 +32,23 @@ ifeq ($(SELINUX_ENABLED),1)
   DOCKER_VOL_OPTS ?= :z
 endif
 
-APC_URL           := https://download.schneider-electric.com/files?p_File_Name=powernet452.mib&p_Doc_Ref=APC_POWERNETMIB_452_EN&p_enDocType=Firmware
+APC_URL           := https://raw.githubusercontent.com/prometheus-community/snmp/main/apc/PowerNet-MIB
 ARISTA_URL        := https://www.arista.com/assets/data/docs/MIBS
-CISCO_URL         := https://raw.githubusercontent.com/cisco/cisco-mibs/2d465cce2de4e67a3561d8e41e4c99b597558d4b/v2
+CISCO_URL         := https://raw.githubusercontent.com/cisco/cisco-mibs/f55dc443daff58dfc86a764047ded2248bb94e12/v2
+DELL_OM_URL       := https://dl.dell.com/FOLDER11196144M/1/Dell-OM-MIBS-11010_A00.zip
+DLINK_URL         := https://ftp.dlink.de/des/des-3200-18/driver_software/DES-3200-18_mib_revC_4-04_all_en_20130603.zip
+ELTEX_MIBS_URL    := https://raw.githubusercontent.com/prometheus-community/snmp/main/eltex
+DELL_NETWORK_MIBS_URL := https://raw.githubusercontent.com/prometheus-community/snmp/main/dell_network
+HPE_URL           := https://downloads.hpe.com/pub/softlib2/software1/pubsw-linux/p1580676047/v229101/upd11.85mib.tar.gz
 IANA_CHARSET_URL  := https://www.iana.org/assignments/ianacharset-mib/ianacharset-mib
 IANA_IFTYPE_URL   := https://www.iana.org/assignments/ianaiftype-mib/ianaiftype-mib
 IANA_PRINTER_URL  := https://www.iana.org/assignments/ianaprinter-mib/ianaprinter-mib
-KEEPALIVED_URL    := https://raw.githubusercontent.com/acassen/keepalived/v2.2.8/doc/KEEPALIVED-MIB.txt
-VRRP_URL          := https://raw.githubusercontent.com/acassen/keepalived/v2.2.8/doc/VRRP-MIB.txt
-VRRPV3_URL        := https://raw.githubusercontent.com/acassen/keepalived/v2.2.8/doc/VRRPv3-MIB.txt
+FIELDSERVER_URL   := https://media.msanet.com/NA/USA/SMC/SoftwareDownloads/FS-8704-26%20SNMP%20Standard%20MIB%20File.zip
+KEEPALIVED_URL    := https://raw.githubusercontent.com/acassen/keepalived/v2.3.4/doc/KEEPALIVED-MIB.txt
+VRRP_URL          := https://raw.githubusercontent.com/acassen/keepalived/v2.3.4/doc/VRRP-MIB.txt
+VRRPV3_URL        := https://raw.githubusercontent.com/acassen/keepalived/v2.3.4/doc/VRRPv3-MIB.txt
 KEMP_LM_URL       := https://kemptechnologies.com/files/packages/current/LM_mibs.zip
-MIKROTIK_URL      := 'https://box.mikrotik.com/f/a41daf63d0c14347a088/?dl=1'
+MIKROTIK_URL      := https://download.mikrotik.com/routeros/7.22/mikrotik.mib
 NEC_URL           := https://jpn.nec.com/univerge/ix/Manual/MIB
 NET_SNMP_URL      := https://raw.githubusercontent.com/net-snmp/net-snmp/v5.9/mibs
 PALOALTO_URL      := https://docs.paloaltonetworks.com/content/dam/techdocs/en_US/zip/snmp-mib/pan-10-0-snmp-mib-modules.zip
@@ -50,20 +57,33 @@ SERVERTECH_URL    := 'https://cdn10.servertech.com/assets/documents/documents/81
 SERVERTECH4_URL   := 'https://cdn10.servertech.com/assets/documents/documents/815/original/Sentry4.mib'
 SYNOLOGY_URL      := 'https://global.download.synology.com/download/Document/Software/DeveloperGuide/Firmware/DSM/All/enu/Synology_MIB_File.zip'
 UBNT_AIROS_URL    := https://dl.ubnt.com/firmwares/airos-ubnt-mib/ubnt-mib.zip
+UBNT_AIROS_OLD_URL:= https://raw.githubusercontent.com/pgmillon/observium/refs/heads/master/mibs/FROGFOOT-RESOURCES-MIB
 UBNT_AIRFIBER_URL := https://dl.ubnt.com/firmwares/airfiber5X/v4.1.0/UBNT-MIB.txt
 UBNT_DL_URL       := http://dl.ubnt-ut.com/snmp
+UPS_MIB_URL       := https://raw.githubusercontent.com/pgmillon/observium/refs/heads/master/mibs/UPS-MIB
 RARITAN_URL       := https://cdn.raritan.com/download/PX/v1.5.20/PDU-MIB.txt
-RARITAN2_URL      := https://cdn1.raritan.com/download/src-g2/4.0.20/PDU2_MIB_4.0.20_49038.txt
+RARITAN2_URL      := https://cdn1.raritan.com/download/pdu-g2/4.3.10/PDU2_MIB_4.3.10_51837.txt
+RARITAN_AM_URL    := https://cdn1.raritan.com/download/pdu-g2/4.3.10/AssetManagement_MIB_4.3.10_51837.txt
 INFRAPOWER_URL    := https://www.austin-hughes.com/wp-content/uploads/2021/05/IPD-03-S-MIB.zip
 LIEBERT_URL       := https://www.vertiv.com/globalassets/documents/software/monitoring/lgpmib-win_rev16_299461_0.zip
 READYNAS_URL      := https://www.downloads.netgear.com/files/ReadyNAS/READYNAS-MIB.txt
 READYDATAOS_URL   := https://www.downloads.netgear.com/files/GDC/RD5200/READYDATA_MIB.zip
+SOPHOS_XG_URL     := https://docs.sophos.com/nsg/sophos-firewall/MIB/SOPHOS-XG-MIB.zip
+POWERCOM_URL      := https://raw.githubusercontent.com/prometheus-community/snmp/refs/heads/main/powercom/XPPC-MIB
+TPLINK_DDM        := https://static.tp-link.com/upload/software/2024/202402/20240229/L2-tplinkMibs.zip
+CISCO_CUCS_URL    := https://raw.githubusercontent.com/cisco/cisco-mibs/refs/heads/main/ucs-mibs
+CISCO_CUCS_URL_v2 := https://raw.githubusercontent.com/cisco/cisco-mibs/refs/heads/main/v2
+YAMAHA_URL        := https://www.rtpro.yamaha.co.jp/RT/docs/mib/
 
-CYBERPOWER_VERSION := 2.10
+CYBERPOWER_VERSION := 2.11
 CYBERPOWER_URL     := https://dl4jz3rbrsfum.cloudfront.net/software/CyberPower_MIB_v$(CYBERPOWER_VERSION).MIB.zip
 
 EAP_VERSION := 1.0
 EAP_URL     := http://static.tp-link.com/EAP_Private_Mibs_$(EAP_VERSION).zip
+
+# https://apps.juniper.net/mib-explorer/download
+JUNIPER_VERSION := 24.4R1.10
+JUNIPER_URL := https://www.juniper.net/documentation/software/junos/junos244/juniper-mibs-$(JUNIPER_VERSION).zip
 
 .DEFAULT: all
 
@@ -73,19 +93,31 @@ all: mibs
 clean:
 	rm -rvf \
 		$(MIBDIR)/* \
+		$(MIBDIR)/.cisco-device \
 		$(MIBDIR)/.cisco_v2 \
+		$(MIBDIR)/.cisco_imc \
+		$(MIBDIR)/.dell \
+		$(MIBDIR)/.dell-network \
+		$(MIBDIR)/.dell-om-mibs \
+		$(MIBDIR)/.dlink-mibs \
+		$(MIBDIR)/.hpe-mib \
 		$(MIBDIR)/.net-snmp \
 		$(MIBDIR)/.paloalto_panos \
 		$(MIBDIR)/.synology \
+		$(MIBDIR)/.sophos_xg \
 		$(MIBDIR)/.kemp-lm \
+		$(MIBDIR)/.tplinkddm \
 		$(MIBDIR)/readynas \
-		$(MIBDIR)/readydataos
+		$(MIBDIR)/readydataos \
+		$(MIBDIR)/.eltex-mes \
+		$(MIBDIR)/.juniper \
+		$(MIBDIR)/.yamaha-rt
 
 generator: *.go
 	go build
 
 generate: generator mibs
-	MIBDIRS=$(MIB_PATH) ./generator --fail-on-parse-errors generate
+	MIBDIRS=$(MIB_PATH) ./generator --fail-on-parse-errors generate --output-path=$(SNMP_YML)
 
 parse_errors: generator mibs
 	MIBDIRS=$(MIB_PATH) ./generator --fail-on-parse-errors parse_errors
@@ -96,7 +128,7 @@ docker:
 
 .PHONY: docker-generate
 docker-generate: docker mibs
-	docker run --rm -v "${PWD}:/opt$(DOCKER_VOL_OPTS)" "$(DOCKER_REPO)/$(DOCKER_IMAGE_NAME):$(SANITIZED_DOCKER_IMAGE_TAG)" generate 
+	docker run --rm -v "${PWD}:/opt$(DOCKER_VOL_OPTS)" "$(DOCKER_REPO)/$(DOCKER_IMAGE_NAME):$(SANITIZED_DOCKER_IMAGE_TAG)" --no-fail-on-parse-errors generate
 
 .PHONY: docker-publish
 docker-publish:
@@ -115,14 +147,12 @@ mibs: \
   $(MIBDIR)/ARISTA-ENTITY-SENSOR-MIB \
   $(MIBDIR)/ARISTA-SMI-MIB \
   $(MIBDIR)/ARISTA-SW-IP-FORWARDING-MIB \
-  $(MIBDIR)/ENTITY-MIB \
-  $(MIBDIR)/ENTITY-SENSOR-MIB \
-  $(MIBDIR)/ENTITY-STATE-MIB \
-  $(MIBDIR)/ENTITY-STATE-TC-MIB \
+  $(MIBDIR)/.dell-om-mibs \
+  $(MIBDIR)/.hpe-mib \
   $(MIBDIR)/IANA-CHARSET-MIB.txt \
   $(MIBDIR)/IANA-IFTYPE-MIB.txt \
   $(MIBDIR)/IANA-PRINTER-MIB.txt \
-  $(MIBDIR)/ISDN-MIB \
+  $(MIBDIR)/FServer-Std.MIB \
   $(MIBDIR)/KEEPALIVED-MIB \
   $(MIBDIR)/VRRP-MIB \
   $(MIBDIR)/VRRPv3-MIB \
@@ -137,16 +167,29 @@ mibs: \
   $(MIBDIR)/servertech-sentry3-mib \
   $(MIBDIR)/servertech-sentry4-mib \
   $(MIBDIR)/.synology \
+  $(MIBDIR)/.sophos_xg \
+  $(MIBDIR)/.tplinkddm \
   $(MIBDIR)/UBNT-UniFi-MIB \
   $(MIBDIR)/UBNT-AirFiber-MIB \
   $(MIBDIR)/UBNT-AirMAX-MIB.txt \
   $(MIBDIR)/PDU-MIB.txt \
   $(MIBDIR)/PDU2-MIB.txt \
+  $(MIBDIR)/PDU_AssetManagement_MIB.txt \
   $(MIBDIR)/Infrapower-MIB.mib \
   $(MIBDIR)/LIEBERT_GP_PDU.MIB \
   $(MIBDIR)/CyberPower.MIB \
   $(MIBDIR)/EAP.MIB \
-  $(MIBDIR)/EAP-Client.MIB
+  $(MIBDIR)/EAP-Client.MIB \
+  $(MIBDIR)/powercom \
+  $(MIBDIR)/.cisco_imc \
+  $(MIBDIR)/.cisco-device \
+  $(MIBDIR)/FROGFOOT-RESOURCES-MIB \
+  $(MIBDIR)/UPS-MIB \
+  $(MIBDIR)/.dlink-mibs \
+  $(MIBDIR)/.eltex-mes \
+  $(MIBDIR)/.juniper \
+  $(MIBDIR)/.dell-network \
+	$(MIBDIR)/.yamaha-rt
 
 $(MIBDIR)/apc-powernet-mib:
 	@echo ">> Downloading apc-powernet-mib"
@@ -176,35 +219,40 @@ $(MIBDIR)/AIRESPACE-WIRELESS-MIB:
 	@echo ">> Downloading Cisco AIRESPACE-WIRELESS-MIB"
 	@curl $(CURL_OPTS) -o $(MIBDIR)/AIRESPACE-WIRELESS-MIB "$(CISCO_URL)/AIRESPACE-WIRELESS-MIB.my"
 
-$(MIBDIR)/.dell:
+$(MIBDIR)/.dell-om-mibs:
 	$(eval TMP := $(shell mktemp))
+	$(eval TMP_DIR := $(shell mktemp -d))
 	@echo ">> Downloading dell to $(TMP)"
-	@curl $(CURL_OPTS) $(CURL_USER_AGENT) -o $(TMP) $(DELL_URL)
-	@unzip -j -d $(MIBDIR) $(TMP) support/station/mibs/iDRAC-*.mib
-	# There are some additional characters behind MIB end that break parsing
-	@sed -i '$ d' $(MIBDIR)/iDRAC-SMIv1.mib
+	@curl $(CURL_OPTS) $(CURL_USER_AGENT) -o $(TMP) $(DELL_OM_URL)
+	@unzip -j -d $(TMP_DIR) $(TMP)
+	@cp -v $(TMP_DIR)/iDRAC-SMIv2.mib $(MIBDIR)
+	@cp -v $(TMP_DIR)/DELL-RAC-MIB.txt $(MIBDIR)
+	@rm -rvf $(TMP_DIR) $(TMP)
+	@touch $(MIBDIR)/.dell-om-mibs
+
+$(MIBDIR)/.hpe-mib:
+	$(eval TMP := $(shell mktemp))
+	$(eval TMP_DIR := $(shell mktemp -d))
+	@echo ">> Downloading HPE to $(TMP)"
+	@curl -L $(CURL_OPTS) $(CURL_USER_AGENT) -o $(TMP) $(HPE_URL)
+	@tar -xf $(TMP) -C $(TMP_DIR)
+	@mv $(TMP_DIR)/*cpq*.mib $(MIBDIR)
+	@rm -rf $(TMP_DIR) $(TMP)
+	@touch $(MIBDIR)/.hpe-mib
+
+$(MIBDIR)/FServer-Std.MIB:
+	$(eval TMP := $(shell mktemp))
+	@echo ">> Downloading FIELDSERVER MIB to $(TMP)"
+	@curl $(CURL_OPTS) -o $(TMP) $(FIELDSERVER_URL)
+	@unzip -j -d $(MIBDIR) $(TMP) FServer-Std.MIB
+	# Remove invalid line in the MIB
+	@sed -i.bak '/----/d' $(MIBDIR)/FServer-Std.MIB
+	# Fix MIB - it claims that these tables have two indices but the data returned
+	# from the device only has a single index.
+	@sed -i -r \
+		'/(analog|binary)(Inputs|Outputs|Values)Entry OBJECT-TYPE/,/::=/ { /[ab][iov]Description/d }' \
+		$(MIBDIR)/FServer-Std.MIB
 	@rm -v $(TMP)
-	@touch $(MIBDIR)/.dell
-
-$(MIBDIR)/ENTITY-MIB:
-	@echo ">> Downloading Cisco ENTITY-MIB"
-	@curl $(CURL_OPTS) -o $(MIBDIR)/ENTITY-MIB "$(CISCO_URL)/ENTITY-MIB.my"
-
-$(MIBDIR)/ENTITY-SENSOR-MIB:
-	@echo ">> Downloading Cisco ENTITY-SENSOR-MIB"
-	@curl $(CURL_OPTS) -o $(MIBDIR)/ENTITY-SENSOR-MIB "$(CISCO_URL)/ENTITY-SENSOR-MIB.my"
-
-$(MIBDIR)/ENTITY-STATE-MIB:
-	@echo ">> Downloading Cisco ENTITY-STATE-MIB"
-	@curl $(CURL_OPTS) -o $(MIBDIR)/ENTITY-STATE-MIB "$(CISCO_URL)/ENTITY-STATE-MIB.my"
-
-$(MIBDIR)/ENTITY-STATE-TC-MIB:
-	@echo ">> Downloading Cisco ENTITY-STATE-TC-MIB"
-	@curl $(CURL_OPTS) -o $(MIBDIR)/ENTITY-STATE-TC-MIB "$(CISCO_URL)/ENTITY-STATE-TC-MIB.my"
-
-$(MIBDIR)/ISDN-MIB:
-	@echo ">> Downloading Cisco ISDN-MIB"
-	@curl $(CURL_OPTS) -o $(MIBDIR)/ISDN-MIB "$(CISCO_URL)/ISDN-MIB.my"
 
 $(MIBDIR)/IANA-CHARSET-MIB.txt:
 	@echo ">> Downloading IANA charset MIB"
@@ -262,6 +310,8 @@ $(MIBDIR)/.net-snmp:
 	@curl $(CURL_OPTS) -o $(MIBDIR)/UCD-SNMP-MIB $(NET_SNMP_URL)/UCD-SNMP-MIB.txt
 	@touch $(MIBDIR)/.net-snmp
 
+
+
 $(MIBDIR)/PICO-IPSEC-FLOW-MONITOR-MIB.txt:
 	@echo ">> Downloading PICO-IPSEC-FLOW-MONITOR-MIB.txt"
 	@curl $(CURL_OPTS) $(CURL_USER_AGENT) -o $(MIBDIR)/PICO-IPSEC-FLOW-MONITOR-MIB.txt "$(NEC_URL)/PICO-IPSEC-FLOW-MONITOR-MIB.txt"
@@ -294,14 +344,34 @@ $(MIBDIR)/servertech-sentry4-mib:
 	@echo ">> Downloading servertech-sentry4-mib"
 	@curl $(CURL_OPTS) -o $(MIBDIR)/servertech-sentry4-mib $(SERVERTECH4_URL)
 
+$(MIBDIR)/.sophos_xg:
+	$(eval TMP := $(shell mktemp))
+	@echo ">> Downloading Sophos XG to $(TMP)"
+	@curl $(CURL_OPTS) -o $(TMP) $(SOPHOS_XG_URL)
+	@unzip -j -d $(MIBDIR) $(TMP) sophos-xg-mib/SOPHOS-XG-MIB20.mib
+	@rm -v $(TMP)
+	@touch $(MIBDIR)/.sophos_xg
+
 $(MIBDIR)/.synology:
 	$(eval TMP := $(shell mktemp))
 	@echo ">> Downloading synology to $(TMP)"
 	@curl $(CURL_OPTS) -o $(TMP) $(SYNOLOGY_URL)
 	@unzip -j -d $(MIBDIR) $(TMP)
 	@patch mibs/SYNOLOGY-SMART-MIB.txt mib-patches/SYNOLOGY-SMART-MIB.0.patch
+	# Add cpuUtilization, memUtilization and thermalStatus, documented in the MIB
+	# Guide but missing from the published MIB download.
+	@patch mibs/SYNOLOGY-SYSTEM-MIB.txt mib-patches/SYNOLOGY-SYSTEM-MIB.0.patch
 	@rm -v $(TMP)
 	@touch $(MIBDIR)/.synology
+
+$(MIBDIR)/.tplinkddm:
+	$(eval TMP := $(shell mktemp))
+	@echo ">> Downloading TPLINK Switch DDM to $(TMP)"
+	@curl $(CURL_OPTS) -o $(TMP) $(TPLINK_DDM)
+	@unzip -j -d $(MIBDIR) $(TMP) L2-tplinkMibs/tplink-ddmManage.mib  L2-tplinkMibs/tplink-ddmStatus.mib L2-tplinkMibs/tplink.mib
+	@mv $(MIBDIR)/tplink.mib $(MIBDIR)/tplink-main.mib # EAP.MIB contains another incompatible variant of the tplink enterprise mib with same name
+	@rm -v $(TMP)
+	@touch $(MIBDIR)/.tplinkddm
 
 $(MIBDIR)/UBNT-UniFi-MIB:
 	@echo ">> Downloading UBNT-UniFi-MIB"
@@ -310,6 +380,32 @@ $(MIBDIR)/UBNT-UniFi-MIB:
 $(MIBDIR)/UBNT-AirFiber-MIB:
 	@echo ">> Downloading UBNT-AirFiber-MIB"
 	@curl $(CURL_OPTS) -o $(MIBDIR)/UBNT-AirFiber-MIB $(UBNT_AIRFIBER_URL)
+
+$(MIBDIR)/FROGFOOT-RESOURCES-MIB:
+	@echo ">> Downloading FROGFOOT-RESOURCES-MIB (UBNT AirOS)"
+	@curl $(CURL_OPTS) -o $(MIBDIR)/FROGFOOT-RESOURCES-MIB $(UBNT_AIROS_OLD_URL)
+
+$(MIBDIR)/UPS-MIB:
+	@echo ">> Downloading UPS-MIB (Generic UPS)"
+	@curl $(CURL_OPTS) -o $(MIBDIR)/UPS-MIB $(UPS_MIB_URL)
+
+$(MIBDIR)/.dlink-mibs:
+	@echo ">> Downloading DLINK mibs"
+	$(eval TMP := $(shell mktemp))
+	@echo ">> Downloading DLINK DES mibs to $(TMP)"
+	@curl $(CURL_OPTS) $(CURL_USER_AGENT) -o $(TMP) $(DLINK_URL)
+	@unzip -j -d $(MIBDIR) $(TMP) \
+		DES3200_V4.04_MIB_20120906/standardMIB/RMON2-MIB.MIB \
+		DES3200_V4.04_MIB_20120906/standardMIB/RMON-MIB.mib \
+		DES3200_V4.04_MIB_20120906/standardMIB/token-ring-rmon-mib.MIB \
+		DES3200_V4.04_MIB_20120906/standardMIB/P-BRIDGE-MIB.mib \
+		DES3200_V4.04_MIB_20120906/standardMIB/BRIDGE-MIB.mib \
+		DES3200_V4.04_MIB_20120906/standardMIB/Q-BRIDGE-MIB.mib \
+		DES3200_V4.04_MIB_20120906/proprietaryMIB/Dlink-common-mgmt/Genmgmt.mib \
+		DES3200_V4.04_MIB_20120906/proprietaryMIB/Dlink-mgmt/DLINK-ID-REC-MIB.mib
+	@rm -v $(TMP)
+	@touch $(MIBDIR)/.dlink-mibs
+
 
 $(MIBDIR)/UBNT-AirMAX-MIB.txt:
 	$(eval TMP := $(shell mktemp))
@@ -325,6 +421,10 @@ $(MIBDIR)/PDU-MIB.txt:
 $(MIBDIR)/PDU2-MIB.txt:
 	@echo ">> Downloading Raritan PDU2-MIB"
 	@curl $(CURL_OPTS) -o $(MIBDIR)/PDU2-MIB.txt "$(RARITAN2_URL)"
+
+$(MIBDIR)/PDU_AssetManagement_MIB.txt:
+	@echo ">> Downloading Raritan AssetManagement_MIB"
+	@curl $(CURL_OPTS) -o $(MIBDIR)/PDU_AssetManagement_MIB.txt "$(RARITAN_AM_URL)"
 
 $(MIBDIR)/Infrapower-MIB.mib:
 	$(eval TMP := $(shell mktemp))
@@ -416,15 +516,10 @@ $(MIBDIR)/.juniper:
 	@touch $(MIBDIR)/.juniper
 
 $(MIBDIR)/.dell-network:
-	$(eval TMP := $(shell mktemp))
-	@echo ">> Downloading Dell network mibs to $(TMP)"
-	@curl $(CURL_OPTS) -o $(TMP) $(DELL_NETWORK_URL)
-	@unzip -j -d $(MIBDIR)/dell $(TMP) DELL-NETWORKING-MIB-9.14.2.1.zip
-	@unzip -j -d $(MIBDIR) $(MIBDIR)/dell/DELL-NETWORKING-MIB-9.14.2.1.zip \
-		DELL-NETWORKING-CHASSIS-MIB.mib \
-		DELL-NETWORKING-TC.mib \
-		DELL-NETWORKING-SMI.mib
-	@rm -rfv $(TMP) $(MIBDIR)/dell
+	@echo ">> Downloading Dell network mibs"
+	@curl $(CURL_OPTS) -o $(MIBDIR)/DELL-NETWORKING-CHASSIS-MIB.mib "$(DELL_NETWORK_MIBS_URL)/DELL-NETWORKING-CHASSIS-MIB.mib"
+	@curl $(CURL_OPTS) -o $(MIBDIR)/DELL-NETWORKING-TC.mib "$(DELL_NETWORK_MIBS_URL)/DELL-NETWORKING-TC.mib"
+	@curl $(CURL_OPTS) -o $(MIBDIR)/DELL-NETWORKING-SMI.mib "$(DELL_NETWORK_MIBS_URL)/DELL-NETWORKING-SMI.mib"
 	@touch $(MIBDIR)/.dell-network
 
 # sed below fixes CISCO-FC-FE-MIB mib (ref: https://github.com/cisco/cisco-mibs/issues/136)
